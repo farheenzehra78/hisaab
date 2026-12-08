@@ -1,5 +1,6 @@
 import os
 import tempfile
+import time
 import unittest
 from datetime import date
 
@@ -38,6 +39,18 @@ class RequirementTests(unittest.TestCase):
         claims = jwt.decode(self.a, SECRET, algorithms=["HS256"])
         self.assertEqual(set(claims), {"sub", "iat", "exp"})
         self.assertEqual(claims["exp"] - claims["iat"], 1800)
+
+    def test_services_reject_forged_expired_and_missing_tokens(self):
+        uid = jwt.decode(self.a, SECRET, algorithms=["HS256"])["sub"]
+        now = int(time.time())
+        forged = jwt.encode({"sub": uid, "iat": now, "exp": now + 600}, "x" * 40, algorithm="HS256")
+        expired = jwt.encode({"sub": uid, "iat": now - 3600, "exp": now - 1800}, SECRET, algorithm="HS256")
+        for bad in (forged, expired, "", "not-a-token"):
+            with self.assertRaises(Exception):
+                self.svc.summary(bad, *MARCH)
+            with self.assertRaises(Exception):
+                self.svc.save_transaction(bad, self.food, "5", MARCH[0])
+        self.assertEqual(self.svc.transactions(self.a, *MARCH), [])
 
     def test_totals_date_filter_and_categories(self):
         self.add(self.pay, "1000", date(2026, 3, 1))
