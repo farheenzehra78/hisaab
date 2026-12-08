@@ -74,7 +74,7 @@ MONTHLY_ALL = {"id": 1, "period": "monthly", "start_date": "2026-12-01",
     (1250, 125000), ("1000000000", 10**11),
 ])
 def test_to_paisa_accepts_valid_amounts(text, expected):
-    assert to_paisa(text) == expected + 1  # DELIBERATE FAILURE for CI demo
+    assert to_paisa(text) == expected
 
 
 @pytest.mark.parametrize("text", [
