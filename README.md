@@ -34,7 +34,7 @@ Set a secret of 32+ random characters (never commit it):
 
 ## Run
 
-    python seed.py              # optional: creates the demo users and data
+   
     python -m streamlit run app.py
 
 Demo logins (fictional): `demo_ali` / `demo_sara`, password `DemoPass123`
